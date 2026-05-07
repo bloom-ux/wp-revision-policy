@@ -1,0 +1,9 @@
+{
+    "name": "bloom-ux/revision-policy",
+    "description": "Must-use WordPress plugin to enforce a configurable revision retention policy.",
+    "type": "wordpress-muplugin",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=8.2"
+    }
+}
