@@ -5,7 +5,7 @@
  * Version: 1.0.0
  * Author: Bloom UX
  *
- * @package Bloom_UX\Revision_Policy
+ * @package bloom-ux-revision-policy
  */
 
 namespace Bloom_UX\Revision_Policy;
@@ -27,7 +27,7 @@ spl_autoload_register(
 		}
 
 		$relative = substr( $class, $len );
-		$file     = $base . str_replace( '\\', '/', $relative ) . '.php';
+		$file     = $base . 'class-' . str_replace( '\\', '/', strtolower( str_replace( '_', '-', $relative ) ) ) . '.php';
 
 		if ( file_exists( $file ) ) {
 			require_once $file;

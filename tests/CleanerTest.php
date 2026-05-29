@@ -2,7 +2,7 @@
 /**
  * Unit tests for Cleaner class.
  *
- * @package Bloom_UX\Revision_Policy
+ * @package bloom-ux-revision-policy
  */
 
 namespace Bloom_UX\Revision_Policy\Tests;
@@ -364,5 +364,63 @@ class CleanerTest extends TestCase {
 
 		// Should keep exactly 99, no duplicates added.
 		$this->assertCount( 99, $keepers );
+	}
+
+	/**
+	 * Test get_stats returns quartile data.
+	 *
+	 * @return void
+	 */
+	public function test_get_stats_includes_quartiles(): void {
+		global $wpdb;
+		$original_wpdb = $wpdb ?? null;
+
+		$wpdb = new Mock_WPDB(
+			array(
+				array( 'post_parent' => 1, 'revision_count' => 2 ),
+				array( 'post_parent' => 2, 'revision_count' => 4 ),
+				array( 'post_parent' => 3, 'revision_count' => 6 ),
+				array( 'post_parent' => 4, 'revision_count' => 8 ),
+				array( 'post_parent' => 5, 'revision_count' => 10 ),
+			)
+		);
+
+		$stats = Cleaner::get_stats();
+
+		$this->assertSame( 5, $stats['posts_with_revisions'] );
+		$this->assertSame( 30, $stats['total_revisions'] );
+		$this->assertSame( 6.0, $stats['average_per_post'] );
+		$this->assertSame( 2, $stats['min'] );
+		$this->assertSame( 10, $stats['max'] );
+		$this->assertSame( 4.0, $stats['q1'] );
+		$this->assertSame( 6.0, $stats['median'] );
+		$this->assertSame( 8.0, $stats['q3'] );
+
+		$wpdb = $original_wpdb;
+	}
+
+	/**
+	 * Test get_stats returns empty quartiles when no revisions exist.
+	 *
+	 * @return void
+	 */
+	public function test_get_stats_empty(): void {
+		global $wpdb;
+		$original_wpdb = $wpdb ?? null;
+
+		$wpdb = new Mock_WPDB( array() );
+
+		$stats = Cleaner::get_stats();
+
+		$this->assertSame( 0, $stats['posts_with_revisions'] );
+		$this->assertSame( 0, $stats['total_revisions'] );
+		$this->assertSame( 0.0, $stats['average_per_post'] );
+		$this->assertSame( 0, $stats['min'] );
+		$this->assertSame( 0, $stats['max'] );
+		$this->assertSame( 0.0, $stats['q1'] );
+		$this->assertSame( 0.0, $stats['median'] );
+		$this->assertSame( 0.0, $stats['q3'] );
+
+		$wpdb = $original_wpdb;
 	}
 }

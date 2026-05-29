@@ -2,7 +2,7 @@
 /**
  * WP-CLI command for Bloom UX Revision Policy.
  *
- * @package Bloom_UX\Revision_Policy
+ * @package bloom-ux-revision-policy
  */
 
 namespace Bloom_UX\Revision_Policy;
@@ -151,6 +151,9 @@ class CLI_Command {
 		\WP_CLI::log( sprintf( 'Posts with revisions: %d', $stats['posts_with_revisions'] ) );
 		\WP_CLI::log( sprintf( 'Total revisions:      %d', $stats['total_revisions'] ) );
 		\WP_CLI::log( sprintf( 'Average per post:     %.2f', $stats['average_per_post'] ) );
+		if ( $stats['posts_with_revisions'] > 0 ) {
+			\WP_CLI::log( sprintf( 'Min / Q1 / Median / Q3 / Max: %d / %.1f / %.1f / %.1f / %d', $stats['min'], $stats['q1'], $stats['median'], $stats['q3'], $stats['max'] ) );
+		}
 
 		if ( null !== $blog_id && is_multisite() ) {
 			restore_current_blog();

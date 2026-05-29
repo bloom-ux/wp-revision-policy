@@ -2,7 +2,7 @@
 /**
  * Unit tests for Config class.
  *
- * @package Bloom_UX\Revision_Policy
+ * @package bloom-ux-revision-policy
  */
 
 namespace Bloom_UX\Revision_Policy\Tests;
@@ -40,6 +40,27 @@ class ConfigTest extends TestCase {
 		$this->assertTrue( Config::$keep_monthly );
 		$this->assertSame( 12, Config::$monthly_months );
 		$this->assertNull( Config::$post_types );
+	}
+
+	/**
+	 * Test that environment variables take precedence over defaults and constants.
+	 *
+	 * @return void
+	 */
+	public function test_env_overrides_constants(): void {
+		$_ENV['BLOOM_UX_REVISION_KEEP_RECENT']    = '75';
+		$_ENV['BLOOM_UX_REVISION_KEEP_MONTHLY']   = 'false';
+		$_ENV['BLOOM_UX_REVISION_MONTHLY_MONTHS'] = '3';
+		$_ENV['BLOOM_UX_REVISION_POST_TYPES']     = 'post,custom_type';
+
+		Config::load();
+
+		$this->assertSame( 75, Config::$keep_recent );
+		$this->assertFalse( Config::$keep_monthly );
+		$this->assertSame( 3, Config::$monthly_months );
+		$this->assertSame( array( 'post', 'custom_type' ), Config::$post_types );
+
+		unset( $_ENV['BLOOM_UX_REVISION_KEEP_RECENT'], $_ENV['BLOOM_UX_REVISION_KEEP_MONTHLY'], $_ENV['BLOOM_UX_REVISION_MONTHLY_MONTHS'], $_ENV['BLOOM_UX_REVISION_POST_TYPES'] );
 	}
 
 	/**

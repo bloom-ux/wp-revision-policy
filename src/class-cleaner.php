@@ -2,7 +2,7 @@
 /**
  * Cleaner class that enforces the revision retention policy.
  *
- * @package Bloom_UX\Revision_Policy
+ * @package bloom-ux-revision-policy
  */
 
 namespace Bloom_UX\Revision_Policy;
@@ -240,14 +240,51 @@ class Cleaner {
 
 		$posts_with_revisions = count( $results );
 		$total_revisions      = 0;
+		$counts               = array();
 		foreach ( $results as $row ) {
-			$total_revisions += (int) $row['revision_count'];
+			$count            = (int) $row['revision_count'];
+			$counts[]         = $count;
+			$total_revisions += $count;
 		}
+
+		sort( $counts );
+		$n = count( $counts );
 
 		return array(
 			'posts_with_revisions' => $posts_with_revisions,
 			'total_revisions'      => $total_revisions,
-			'average_per_post'     => $posts_with_revisions > 0 ? round( $total_revisions / $posts_with_revisions, 2 ) : 0,
+			'average_per_post'     => $posts_with_revisions > 0 ? round( $total_revisions / $posts_with_revisions, 2 ) : 0.0,
+			'min'                  => $counts[0] ?? 0,
+			'q1'                   => self::percentile( $counts, 25 ),
+			'median'               => self::percentile( $counts, 50 ),
+			'q3'                   => self::percentile( $counts, 75 ),
+			'max'                  => $counts[ $n - 1 ] ?? 0,
 		);
+	}
+
+	/**
+	 * Calculate a percentile for a sorted data set.
+	 *
+	 * Uses linear interpolation between closest ranks.
+	 *
+	 * @param array $sorted Sorted array of numeric values.
+	 * @param float $p      Percentile to compute (0-100).
+	 * @return float
+	 */
+	protected static function percentile( array $sorted, float $p ): float {
+		$n = count( $sorted );
+		if ( 0 === $n ) {
+			return 0.0;
+		}
+		if ( 1 === $n ) {
+			return (float) $sorted[0];
+		}
+
+		$index  = ( $p / 100 ) * ( $n - 1 );
+		$lower  = (int) floor( $index );
+		$upper  = (int) ceil( $index );
+		$weight = $index - $lower;
+
+		return $sorted[ $lower ] * ( 1 - $weight ) + $sorted[ $upper ] * $weight;
 	}
 }
