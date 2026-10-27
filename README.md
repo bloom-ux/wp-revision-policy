@@ -8,7 +8,7 @@ A must-use WordPress plugin that enforces a configurable revision retention poli
 - **Optionally keep one revision per month** for a configurable number of past months (default: 12).
 - **Zero admin UI** — all interaction is via WP-CLI.
 - **Deferred cleanup** — lightweight `save_post` hook cleans up the edited post automatically.
-- **Multisite-aware** — WP-CLI commands support targeting specific blogs.
+- **Multisite-aware** — WP-CLI commands support targeting specific blogs or every active site in the network.
 
 ## Requirements
 
@@ -58,7 +58,7 @@ define( 'BLOOM_UX_REVISION_POST_TYPES', 'post,page' );
 
 ## WP-CLI Commands
 
-All commands are grouped under `wp bloom-ux revision-policy`.
+All commands live under `wp revision-policy`.
 
 ### `clean`
 
@@ -66,16 +66,22 @@ Apply the retention policy and delete excess revisions.
 
 ```bash
 # Clean all eligible posts.
-wp bloom-ux revision-policy clean
+wp revision-policy clean
 
 # Preview what would be deleted without actually deleting.
-wp bloom-ux revision-policy clean --dry-run
+wp revision-policy clean --dry-run
 
 # Limit to a specific post type.
-wp bloom-ux revision-policy clean --post-type=page
+wp revision-policy clean --post-type=page
 
 # Target a specific site in a multisite network.
-wp bloom-ux revision-policy clean --blog-id=5
+wp revision-policy clean --blog-id=5
+
+# Run against all active sites in the network.
+wp revision-policy clean --network
+
+# Preview a network-wide cleanup.
+wp revision-policy clean --network --dry-run
 ```
 
 ### `stats`
@@ -84,13 +90,16 @@ Show current revision counts.
 
 ```bash
 # Stats for all eligible post types.
-wp bloom-ux revision-policy stats
+wp revision-policy stats
 
 # Stats for a single post type.
-wp bloom-ux revision-policy stats --post-type=page
+wp revision-policy stats --post-type=page
 
 # Stats for a specific site in a multisite network.
-wp bloom-ux revision-policy stats --blog-id=5
+wp revision-policy stats --blog-id=5
+
+# Stats for every active site in the network.
+wp revision-policy stats --network
 ```
 
 ## How It Works
