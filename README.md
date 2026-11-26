@@ -20,7 +20,7 @@ A must-use WordPress plugin that enforces a configurable revision retention poli
 
 1. Copy (or symlink) the plugin directory into your Bedrock `web/app/mu-plugins/` folder:
    ```bash
-   cp -r bloom-ux-revision-policy /var/www/udec-wordpress/web/app/mu-plugins/
+   cp -r bloom-ux-revision-policy /var/www/wordpress/web/app/mu-plugins/
    ```
 
 2. Because it is a must-use plugin, it activates automatically — no WordPress admin activation required.
